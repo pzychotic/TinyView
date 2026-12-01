@@ -7,6 +7,17 @@ title: Changelog
 
 All notable changes to TinyView are documented in this file.
 
+## v1.6.1 - 2026-12-01
+
+### User-Visible Changes
+
+- Open an image passed on the command line
+- Updated README
+
+### Dependency Updates
+
+- Bumped Magick.NET-Q16-AnyCPU from 15.1.0 to 15.1.1
+
 ## v1.6.0 - 2026-11-20
 
 ### User-Visible Changes
