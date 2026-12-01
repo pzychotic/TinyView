@@ -319,6 +319,12 @@ public partial class ImageViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Loads the image at <paramref name="path"/>, e.g. one passed on the command line.
+    /// Errors are reported through the dialog service.
+    /// </summary>
+    public Task LoadFileAsync(string path) => LoadImageAsync(path);
+
+    /// <summary>
     /// Builds the open-dialog filter from the registered image loaders, so
     /// supported formats are defined in exactly one place (the loaders).
     /// </summary>
