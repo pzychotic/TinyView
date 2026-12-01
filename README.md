@@ -23,6 +23,7 @@ Hovering over an area will display the raw pixel value under the cursor in the s
 ## Features
 
 - Open files by drag & drop
+- Open a file from the command line: `TinyView.exe [image]`
 - Zoom using keyboard shortcuts and mouse wheel
 - Pan around by holding the right mouse button, right click to reset
 - Flip the image horizontally and vertically

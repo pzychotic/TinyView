@@ -16,8 +16,12 @@ public partial class MainWindow : Window
     private readonly AppSettings _settings;
     private readonly WpfDialogService _dialogService;
 
-    public MainWindow(ISettingsService settingsService, AppSettings settings)
+    private readonly string? _startupFile;
+
+    public MainWindow(ISettingsService settingsService, AppSettings settings, IReadOnlyList<string>? startupArgs = null)
     {
+        // Only one image can be shown; further arguments are ignored.
+        _startupFile = startupArgs?.Count > 0 ? startupArgs[0] : null;
         _settingsService = settingsService;
         _settings = settings;
 
@@ -32,6 +36,15 @@ public partial class MainWindow : Window
 
         RestorePlacement(settings);
         RestoreHistogram(settings);
+        Loaded += OnLoaded;
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnLoaded;
+        // Loaded rather than the constructor, so load errors are shown with the window as their owner.
+        if (_startupFile != null)
+            await _viewModel.LoadFileAsync(_startupFile);
     }
 
     protected override void OnClosing(CancelEventArgs e)

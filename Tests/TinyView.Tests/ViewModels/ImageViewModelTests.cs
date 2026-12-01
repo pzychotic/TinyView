@@ -347,6 +347,38 @@ public class ImageViewModelTests
     }
 
     [Test]
+    public async Task LoadFileAsync_LoadsImageWithMatchingLoader()
+    {
+        var provider = new RawImageData<int>(2, 2, new int[4], "FAKE_FMT");
+        var loader = new FakeImageLoader(provider);
+        var dialog = new SpyDialogService();
+
+        var vm = new ImageViewModel(dialog, [loader]);
+
+        await vm.LoadFileAsync("C:/fake/startup.fake");
+
+        Assert.That(loader.LoadCount, Is.EqualTo(1));
+        Assert.That(vm.RawData, Is.SameAs(provider));
+        Assert.That(vm.Filename, Is.EqualTo("startup.fake"));
+        Assert.That(dialog.LastErrorMessage, Is.Null);
+    }
+
+    [Test]
+    public async Task LoadFileAsync_UnsupportedExtension_ShowsError()
+    {
+        var loader = new FakeImageLoader(new RawImageData<int>(1, 1, new int[1], "FAKE_FMT"));
+        var dialog = new SpyDialogService();
+
+        var vm = new ImageViewModel(dialog, [loader]);
+
+        await vm.LoadFileAsync("C:/fake/startup.unknown");
+
+        Assert.That(loader.LoadCount, Is.EqualTo(0));
+        Assert.That(vm.RawData, Is.Null);
+        Assert.That(dialog.LastErrorMessage, Does.Contain("Unsupported image format: .unknown"));
+    }
+
+    [Test]
     public async Task OpenCommand_BuildsFileFilterFromRegisteredLoaders()
     {
         var provider = new RawImageData<int>(1, 1, new int[1], "FAKE_FMT");
@@ -575,7 +607,8 @@ public class ImageViewModelTests
             return OpenFilePath;
         }
         public string? ShowSaveFileDialog(string filter, string defaultFileName) => SaveFilePath;
-        public void ShowError(string title, string message) { }
+        public string? LastErrorMessage { get; private set; }
+        public void ShowError(string title, string message) => LastErrorMessage = message;
         public void ShowAbout() => AboutShown = true;
 
         public bool HistogramShown { get; private set; }
